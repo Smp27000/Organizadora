@@ -1,0 +1,137 @@
+### Ejemplos de peticiones para probar srv-auth
+### Se usa con la extension REST Client de VS Code.
+### Antes de probar, levanta el servicio:  npm run dev
+
+@base = http://localhost:3001
+@token = pega_aqui_el_token_del_login
+
+### 1) Estado del servicio (200)
+GET {{base}}/
+
+### 2) Registro correcto (201)
+POST {{base}}/api/auth/registro
+Content-Type: application/json
+
+{
+  "correo": "persona@ejemplo.com",
+  "nombre": "Ana Perez",
+  "password": "ClaveSegura123"
+}
+
+### 3) Registro con correo ya existente (409)
+POST {{base}}/api/auth/registro
+Content-Type: application/json
+
+{
+  "correo": "persona@ejemplo.com",
+  "nombre": "Ana Perez",
+  "password": "ClaveSegura123"
+}
+
+### 4) Registro invalido: correo malo y contrasena corta (400)
+POST {{base}}/api/auth/registro
+Content-Type: application/json
+
+{
+  "correo": "no-es-un-correo",
+  "nombre": "A",
+  "password": "123"
+}
+
+### 5) Verificar con el codigo de 6 digitos (200)
+POST {{base}}/api/auth/verificar
+Content-Type: application/json
+
+{
+  "correo": "persona@ejemplo.com",
+  "codigo": "123456"
+}
+
+### 6) Verificar con codigo incorrecto (400)
+POST {{base}}/api/auth/verificar
+Content-Type: application/json
+
+{
+  "correo": "persona@ejemplo.com",
+  "codigo": "000000"
+}
+
+### 7) Verificar un correo que no existe (404)
+POST {{base}}/api/auth/verificar
+Content-Type: application/json
+
+{
+  "correo": "nadie@ejemplo.com",
+  "codigo": "123456"
+}
+
+### 8) Reenviar el codigo (anula el anterior) (200)
+POST {{base}}/api/auth/reenviar
+Content-Type: application/json
+
+{
+  "correo": "persona@ejemplo.com"
+}
+
+### 9) Login correcto (200) -> devuelve el token
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "persona@ejemplo.com",
+  "password": "ClaveSegura123"
+}
+
+### 10) Login con contrasena incorrecta (401)
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "persona@ejemplo.com",
+  "password": "claveMala"
+}
+
+### 11) Login con cuenta sin verificar (403)
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "sin.verificar@ejemplo.com",
+  "password": "ClaveSegura123"
+}
+
+### 12) Iniciar el flujo OAuth con Google (302 -> pagina de Google)
+###    Abrilo en el NAVEGADOR, no aqui.
+GET {{base}}/api/auth/google
+
+### 13) Iniciar el flujo OAuth con Facebook (302 -> pagina de Facebook)
+###    Abrilo en el NAVEGADOR, no aqui.
+GET {{base}}/api/auth/facebook
+
+### 14) Simular cancelacion en el callback (400)
+GET {{base}}/api/auth/google/callback?error=access_denied
+
+### 15) Callback con state invalido (400)
+GET {{base}}/api/auth/google/callback?code=abc&state=inventado
+
+### 16) Canje del codigo de un solo uso por el JWT (200)
+POST {{base}}/api/auth/oauth/canje
+Content-Type: application/json
+
+{
+  "codigo": "pega_aqui_el_codigo_que_te_dio_el_callback"
+}
+
+### 17) Canje con codigo invalido o ya usado (400)
+POST {{base}}/api/auth/oauth/canje
+Content-Type: application/json
+
+{
+  "codigo": "codigo_inventado_1234567890"
+}
+
+### 18) Ruta que no existe (404)
+GET {{base}}/api/auth/no-existe
+
+### 19) Pagina de resultado del OAuth (abrir en el navegador)
+GET {{base}}/api/auth/oauth/resultado?codigo=pega_aqui_el_codigo
