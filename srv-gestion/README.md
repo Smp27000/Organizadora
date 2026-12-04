@@ -17,9 +17,7 @@ Es el segundo de los tres servicios del proyecto:
 
 ```
 srv-gestion/
-├── api/index.js              # Entrada serverless para Vercel
 ├── index.js                  # Entrada para desarrollo local (npm run dev)
-├── vercel.json               # Redirige todo a /api
 ├── package.json
 ├── .env.example
 ├── ejemplos.http             # Peticiones de prueba (VS Code REST Client)
@@ -196,7 +194,8 @@ que emite `srv-auth`, firmado con el mismo `JWT_SECRET`).
    `srv-gestion`.
 4. En **Environment Variables** agrega: `DATABASE_URL`, `DB_SSL`, `JWT_SECRET`
    (los mismos valores que en local).
-5. Deploy. Vercel usa `vercel.json` para enviar todo a `api/index.js`.
+5. Deploy. Vercel detecta Express solo (por `src/app.js`) y ejecuta la app
+   como una funcion; no hace falta `vercel.json`.
 
 ---
 
