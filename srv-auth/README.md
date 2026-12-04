@@ -17,8 +17,6 @@ Qué hace:
 ```
 srv-auth/
 ├── index.js                  # arranque local (app.listen)
-├── api/index.js              # entrada para Vercel (función serverless)
-├── vercel.json               # todas las rutas van a /api
 ├── package.json
 ├── .env.example              # plantilla de variables (sin secretos)
 ├── ejemplos.http             # peticiones de prueba (REST Client)
@@ -169,7 +167,8 @@ Cada servicio se despliega como un proyecto aparte, apuntando a su rama.
 2. En <https://vercel.com> pulsa **Add New → Project** e importa el repositorio.
 3. En **Production Branch** elige `srv-auth`.
 4. En **Root Directory** elige la carpeta `srv-auth`.
-5. Framework preset: **Other** (no toques Build ni Output; no hacen falta).
+5. Framework preset: deja el que Vercel detecte solo (**Express**). No toques
+   Build ni Output; no hacen falta.
 6. En **Environment Variables** agrega TODAS las variables del `.env`, cambiando:
    - `GOOGLE_REDIRECT_URI` y `FACEBOOK_REDIRECT_URI` por las URLs de Vercel.
    - `APP_REDIRECT_URL` por `https://NOMBRE-DE-TU-SERVICIO.vercel.app/api/auth/oauth/resultado`
@@ -177,7 +176,7 @@ Cada servicio se despliega como un proyecto aparte, apuntando a su rama.
 7. Pulsa **Deploy**. Al terminar, usa la URL del proyecto y repite los pasos 4 y 3 de las secciones de Google y Facebook con esa URL.
 8. Comprueba `https://NOMBRE-DE-TU-SERVICIO.vercel.app/`: debe responder `{"servicio":"srv-auth","estado":"ok"}`.
 
-Nota: `vercel.json` manda todas las rutas a `api/index.js`, que entrega la app de Express como función serverless.
+Nota: Vercel detecta Express solo (por `src/app.js`) y ejecuta la app como una función; no hace falta `vercel.json`.
 
 ---
 
