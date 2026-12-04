@@ -1,0 +1,33 @@
+### Ejemplos de peticiones para srv-reportes
+### Extension recomendada: REST Client (VS Code). Pega un token real abajo.
+### El token se obtiene en srv-auth: POST /api/auth/login
+### Recuerda: srv-gestion debe estar corriendo y PERSONAL_SERVICE_URL debe apuntarle.
+
+@host = http://localhost:3003
+@token = PEGA_AQUI_EL_TOKEN
+
+
+### ---------- ESTADO (sin token) ----------
+GET {{host}}/
+
+
+### ================= REPORTES =================
+
+### Reporte de personas en PDF -> 200 (application/pdf)
+### Al ejecutar, REST Client descarga el archivo reporte-personas.pdf.
+GET {{host}}/api/reportes/personas
+Authorization: Bearer {{token}}
+
+
+### Sin token -> 401
+GET {{host}}/api/reportes/personas
+
+
+### Token invalido -> 401
+GET {{host}}/api/reportes/personas
+Authorization: Bearer token_invalido
+
+
+### Ruta inexistente -> 404
+GET {{host}}/api/reportes/no-existe
+Authorization: Bearer {{token}}
