@@ -17,9 +17,7 @@ Es el tercero de los tres servicios del proyecto:
 
 ```
 srv-reportes/
-├── api/index.js              # Entrada serverless para Vercel
 ├── index.js                  # Entrada para desarrollo local (npm run dev)
-├── vercel.json               # Redirige todo a /api
 ├── package.json
 ├── .env.example
 ├── ejemplos.http             # Peticiones de prueba (VS Code REST Client)
@@ -132,7 +130,8 @@ Primero debe estar corriendo `srv-gestion` en `http://localhost:3002`.
 4. En **Environment Variables** agrega:
    - `PERSONAL_SERVICE_URL` = URL pública de `srv-gestion` (la que dio Vercel).
    - `JWT_SECRET` = el mismo de los otros dos servicios.
-5. Deploy. Vercel usa `vercel.json` para enviar todo a `api/index.js`.
+5. Deploy. Vercel detecta Express solo (por `src/app.js`) y ejecuta la app
+   como una funcion; no hace falta `vercel.json`.
 
 > Importante: este servicio necesita que `srv-gestion` esté desplegado y
 > accesible por HTTPS en la URL que pongas en `PERSONAL_SERVICE_URL`.
