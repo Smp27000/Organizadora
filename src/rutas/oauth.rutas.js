@@ -19,5 +19,6 @@ router.get('/facebook/callback', envolver(controlador.callbackFacebook));
 // Entrega del codigo de un solo uso y su canje por el JWT
 router.get('/oauth/resultado', controlador.resultado);
 router.post('/oauth/canje', validar(esquemas.canje), envolver(controlador.canjear));
+router.post('/oauth/token', validar(esquemas.canje), envolver(controlador.canjear));
 
 module.exports = router;

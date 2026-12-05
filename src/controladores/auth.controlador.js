@@ -21,4 +21,8 @@ async function login(req, res) {
   res.json(resultado);
 }
 
-module.exports = { registro, verificar, reenviar, login };
+function perfil(req, res) {
+  res.json({ usuario: req.usuario });
+}
+
+module.exports = { registro, verificar, reenviar, login, perfil };
