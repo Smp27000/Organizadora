@@ -1,0 +1,259 @@
+### Ejemplos de peticiones para srv-gestion
+### Extension recomendada: REST Client (VS Code). Pega un token real abajo.
+### El token se obtiene en srv-auth: POST /api/auth/login
+
+@host = http://localhost:3002
+@token = PEGA_AQUI_EL_TOKEN
+
+
+### ---------- ESTADO (sin token) ----------
+GET {{host}}/
+
+
+### ================= PERSONAS =================
+
+### Listar personas activas -> 200
+GET {{host}}/api/usuarios
+Authorization: Bearer {{token}}
+
+
+### Listado completo con telefonos y perfiles -> 200
+GET {{host}}/api/usuarios/completo
+Authorization: Bearer {{token}}
+
+
+### Crear persona -> 201
+POST {{host}}/api/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Ana",
+  "apellido": "Gomez",
+  "fecha_nacimiento": "1995-04-12",
+  "ciudad": "Medellin"
+}
+
+
+### Crear persona con fecha futura -> 400
+POST {{host}}/api/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "A",
+  "apellido": "Gomez",
+  "fecha_nacimiento": "2999-01-01",
+  "ciudad": "Medellin"
+}
+
+
+### Ver una persona -> 200 (cambia el id)
+GET {{host}}/api/usuarios/1
+Authorization: Bearer {{token}}
+
+
+### Ver una persona inexistente -> 404
+GET {{host}}/api/usuarios/99999
+Authorization: Bearer {{token}}
+
+
+### Actualizar persona -> 200
+PUT {{host}}/api/usuarios/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Ana Maria",
+  "apellido": "Gomez",
+  "fecha_nacimiento": "1995-04-12",
+  "ciudad": "Bogota"
+}
+
+
+### Baja logica -> 204
+DELETE {{host}}/api/usuarios/1
+Authorization: Bearer {{token}}
+
+
+### Sin token -> 401
+GET {{host}}/api/usuarios
+
+
+### ================= TELEFONOS =================
+
+### Listar telefonos -> 200
+GET {{host}}/api/telefonos
+Authorization: Bearer {{token}}
+
+
+### Telefonos de una persona -> 200
+GET {{host}}/api/telefonos/usuario/1
+Authorization: Bearer {{token}}
+
+
+### Crear telefono -> 201
+POST {{host}}/api/telefonos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_usuario": 1,
+  "numero": "3001234567",
+  "tipo": "Celular"
+}
+
+
+### Crear telefono con tipo invalido -> 400
+POST {{host}}/api/telefonos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_usuario": 1,
+  "numero": "3001234567",
+  "tipo": "Fijo2"
+}
+
+
+### Crear telefono para persona inexistente -> 404
+POST {{host}}/api/telefonos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_usuario": 99999,
+  "numero": "3001234567",
+  "tipo": "Celular"
+}
+
+
+### Actualizar telefono -> 200
+PUT {{host}}/api/telefonos/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "numero": "3007654321",
+  "tipo": "Trabajo"
+}
+
+
+### Baja logica del telefono -> 204
+DELETE {{host}}/api/telefonos/1
+Authorization: Bearer {{token}}
+
+
+### ================= REDES SOCIALES =================
+
+### Listar redes -> 200
+GET {{host}}/api/redes-sociales
+Authorization: Bearer {{token}}
+
+
+### Crear red social -> 201
+POST {{host}}/api/redes-sociales
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "TikTok"
+}
+
+
+### Crear red con nombre repetido -> 409
+POST {{host}}/api/redes-sociales
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Facebook"
+}
+
+
+### Actualizar red social -> 200
+PUT {{host}}/api/redes-sociales/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Facebook Oficial"
+}
+
+
+### Borrar red social con perfiles -> 409
+DELETE {{host}}/api/redes-sociales/1
+Authorization: Bearer {{token}}
+
+
+### Borrar red social sin perfiles -> 204
+DELETE {{host}}/api/redes-sociales/5
+Authorization: Bearer {{token}}
+
+
+### ================= PERFILES SOCIALES =================
+
+### Listar perfiles -> 200
+GET {{host}}/api/perfiles-sociales
+Authorization: Bearer {{token}}
+
+
+### Perfiles de una persona -> 200
+GET {{host}}/api/perfiles-sociales/usuario/1
+Authorization: Bearer {{token}}
+
+
+### Ver un perfil -> 200 (red social 1, persona 1)
+GET {{host}}/api/perfiles-sociales/1/1
+Authorization: Bearer {{token}}
+
+
+### Crear perfil -> 201
+POST {{host}}/api/perfiles-sociales
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_red_social": 1,
+  "id_usuario": 1,
+  "url_perfil": "https://facebook.com/ana.gomez"
+}
+
+
+### Crear perfil repetido -> 409
+POST {{host}}/api/perfiles-sociales
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_red_social": 1,
+  "id_usuario": 1,
+  "url_perfil": "https://facebook.com/ana.gomez"
+}
+
+
+### Crear perfil con URL invalida -> 400
+POST {{host}}/api/perfiles-sociales
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_red_social": 1,
+  "id_usuario": 1,
+  "url_perfil": "facebook.com/ana.gomez"
+}
+
+
+### Actualizar URL del perfil -> 200
+PUT {{host}}/api/perfiles-sociales/1/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "url_perfil": "https://facebook.com/ana.gomez.nueva"
+}
+
+
+### Borrar perfil -> 204
+DELETE {{host}}/api/perfiles-sociales/1/1
+Authorization: Bearer {{token}}
