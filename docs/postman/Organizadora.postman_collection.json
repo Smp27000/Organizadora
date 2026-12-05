@@ -6,9 +6,9 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "authBaseUrl", "value": "", "type": "string" },
-    { "key": "gestionBaseUrl", "value": "", "type": "string" },
-    { "key": "reportesBaseUrl", "value": "", "type": "string" },
+    { "key": "authBaseUrl", "value": "https://organizadora-1is6.vercel.app", "type": "string" },
+    { "key": "gestionBaseUrl", "value": "https://organizadora-cu1y.vercel.app", "type": "string" },
+    { "key": "reportesBaseUrl", "value": "https://organizadora-m4cf.vercel.app", "type": "string" },
     { "key": "testEmail", "value": "", "type": "string" },
     { "key": "testPassword", "value": "", "type": "string" },
     { "key": "jwt", "value": "", "type": "string" },

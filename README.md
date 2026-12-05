@@ -40,14 +40,9 @@ token al endpoint protegido de gestión.
 
 | Servicio | Rama | Root Directory | Dirección pública |
 | --- | --- | --- | --- |
-| Autenticación | `srv-auth` | `srv-auth` | Pendiente de confirmar en Vercel |
-| Gestión | `srv-gestion` | `srv-gestion` | `https://organizadora-gestion.vercel.app` (dominio compartido; requiere validar el despliegue) |
-| Reportes | `srv-reportes` | `srv-reportes` | Pendiente de confirmar en Vercel |
-
-Las direcciones de autenticación y reportes se deben completar con los dominios
-de Production que aparecen en **Vercel → proyecto → Domains**. En la última
-comprobación, el dominio de gestión respondía `DEPLOYMENT_NOT_FOUND`; no se debe
-considerar operativo hasta que `/` devuelva el estado `ok`.
+| Autenticación | `srv-auth` | `srv-auth` | <https://organizadora-1is6.vercel.app> |
+| Gestión | `srv-gestion` | `srv-gestion` | <https://organizadora-cu1y.vercel.app> |
+| Reportes | `srv-reportes` | `srv-reportes` | <https://organizadora-m4cf.vercel.app> |
 
 ## Tecnologías
 
@@ -247,7 +242,5 @@ Orden recomendado:
 - Colección Postman: [`docs/postman/Organizadora.postman_collection.json`](docs/postman/Organizadora.postman_collection.json).
 - PDF de ejemplo generado por el servicio desplegado: `docs/reporte_ejemplo.pdf`.
 
-El PDF y las URLs de Production se completarán después de validar los tres
-despliegues con sus dominios reales. No se incluye ninguna cuenta o contraseña
-de prueba en Git; las credenciales de la cuenta de evaluación se entregan por
-separado.
+No se incluye ninguna cuenta o contraseña de prueba en Git; las credenciales de
+la cuenta de evaluación se entregan por separado.
