@@ -210,14 +210,13 @@ Las respuestas de error usan el formato
 
 ## Patrones de diseño
 
-| Patrón | Dónde se aplica |
-| --- | --- |
-| Repository | SQL parametrizado centralizado en `src/repositorios/`. |
-| Capas | Flujo `rutas → controladores → servicios → repositorios`. |
-| Middleware | Autenticación JWT, validación Zod y captura de errores asíncronos. |
-| Inyección simple de dependencias | Módulos de cada capa se importan desde la capa superior. |
-| Manejo centralizado de errores | `AppError` y middleware final por servicio. |
-| Cliente de servicio | `srv-reportes` encapsula llamadas HTTPS a `srv-gestion`. |
+| Patrón | Servicio y archivo | Problema que resuelve | Justificación |
+| --- | --- | --- | --- |
+| Repository | `srv-autenticacion` y `srv-gestion` (`src/repositorios/*.repo.js`) | Evita mezclar consultas SQL con la lógica de negocio en los servicios. | Centraliza el SQL parametrizado y facilita mantener o cambiar consultas sin tocar controladores. |
+| Singleton | `srv-autenticacion` y `srv-gestion` (`src/db/pool.js`) | Evita abrir múltiples pools de conexiones a PostgreSQL por cada petición. | Reutiliza un único `Pool` compartido en todo el proceso, reduciendo latencia y consumo de conexiones. |
+| Adapter | `srv-autenticacion` (`src/servicios/oauth.servicio.js`) | Google y Facebook devuelven perfiles de usuario con estructuras distintas. | Convierte ambas respuestas a un formato común para registrar o autenticar sin duplicar lógica. |
+| Facade | `srv-reportes` (`src/servicios/reportes.servicio.js`) | Generar el PDF exige consultar `srv-gestion`, transformar datos y construir el documento con `pdfkit`. | Expone una sola operación simple al controlador y oculta la coordinación entre cliente HTTP y generador PDF. |
+| Chain of Responsibility | Los tres servicios (`src/middlewares/*.js` y `src/errores/manejadorErrores.js`) | Cada petición debe pasar por autenticación JWT, validación de esquema y manejo de errores. | Encadena middlewares independientes en orden fijo antes y después del controlador. |
 
 El PDF se genera con el paquete [`pdfkit`](https://www.npmjs.com/package/pdfkit).
 
