@@ -1,0 +1,249 @@
+{
+  "info": {
+    "_postman_id": "bb68a3ab-80c3-4c27-a8b4-e9d940b7c79e",
+    "name": "Organizadora - API desplegada",
+    "description": "Pruebas de estado, autenticacion, gestion y PDF. Configura las URLs de Production y las credenciales de una cuenta de prueba verificada en las variables de la coleccion. No guarda secretos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "authBaseUrl", "value": "", "type": "string" },
+    { "key": "gestionBaseUrl", "value": "", "type": "string" },
+    { "key": "reportesBaseUrl", "value": "", "type": "string" },
+    { "key": "testEmail", "value": "", "type": "string" },
+    { "key": "testPassword", "value": "", "type": "string" },
+    { "key": "jwt", "value": "", "type": "string" },
+    { "key": "personId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "srv-auth",
+      "item": [
+        {
+          "name": "Estado del servicio",
+          "request": { "method": "GET", "header": [], "url": "{{authBaseUrl}}/" },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Estado HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Servicio srv-auth activo', function () { pm.expect(pm.response.json().servicio).to.eql('srv-auth'); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Login correcto (cuenta verificada)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{authBaseUrl}}/api/auth/login"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Login responde 200', function () { pm.response.to.have.status(200); });",
+              "const data = pm.response.json();",
+              "pm.test('La respuesta incluye JWT', function () { pm.expect(data.token).to.be.a('string').and.not.empty; });",
+              "if (data.token) pm.collectionVariables.set('jwt', data.token);"
+            ]}
+          }]
+        },
+        {
+          "name": "Login con credenciales incorrectas (401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"no-existe@ejemplo.invalid\",\n  \"password\": \"ClaveIncorrecta123\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{authBaseUrl}}/api/auth/login"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Credenciales incorrectas responden 401', function () { pm.response.to.have.status(401); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Registro con datos invalidos (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"correo-invalido\",\n  \"nombre\": \"A\",\n  \"password\": \"123\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{authBaseUrl}}/api/auth/registro"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Validacion rechaza datos invalidos con 400', function () { pm.response.to.have.status(400); });"
+            ]}
+          }]
+        }
+      ]
+    },
+    {
+      "name": "srv-gestion",
+      "item": [
+        {
+          "name": "Estado del servicio",
+          "request": { "method": "GET", "header": [], "url": "{{gestionBaseUrl}}/" },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Estado HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Servicio srv-gestion activo', function () { pm.expect(pm.response.json().servicio).to.eql('srv-gestion'); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Listar personas sin token (401)",
+          "request": { "method": "GET", "header": [], "url": "{{gestionBaseUrl}}/api/usuarios" },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Ruta protegida rechaza solicitud sin token', function () { pm.response.to.have.status(401); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Listar personas con JWT (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }],
+            "url": "{{gestionBaseUrl}}/api/usuarios"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Listado protegido responde 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Respuesta es JSON', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Crear persona ficticia para la prueba (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Prueba\",\n  \"apellido\": \"Postman\",\n  \"fecha_nacimiento\": \"1990-05-15\",\n  \"ciudad\": \"Ciudad Demo\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{gestionBaseUrl}}/api/usuarios"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Persona creada con 201', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  const data = pm.response.json();",
+              "  const id = data.id_usuario || data.id;",
+              "  if (id) pm.collectionVariables.set('personId', String(id));",
+              "}"
+            ]}
+          }]
+        },
+        {
+          "name": "Crear persona con fecha futura (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Demo\",\n  \"apellido\": \"Invalida\",\n  \"fecha_nacimiento\": \"2999-01-01\",\n  \"ciudad\": \"Ciudad Demo\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{gestionBaseUrl}}/api/usuarios"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Validacion de fecha responde 400', function () { pm.response.to.have.status(400); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Consultar persona creada (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }],
+            "url": "{{gestionBaseUrl}}/api/usuarios/{{personId}}"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Consulta de persona responde 200', function () { pm.response.to.have.status(200); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Consultar persona inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }],
+            "url": "{{gestionBaseUrl}}/api/usuarios/999999999"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Id inexistente responde 404', function () { pm.response.to.have.status(404); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Dar de baja persona creada (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }],
+            "url": "{{gestionBaseUrl}}/api/usuarios/{{personId}}"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Baja logica responde 204', function () { pm.response.to.have.status(204); });"
+            ]}
+          }]
+        }
+      ]
+    },
+    {
+      "name": "srv-reportes",
+      "item": [
+        {
+          "name": "Estado del servicio",
+          "request": { "method": "GET", "header": [], "url": "{{reportesBaseUrl}}/" },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Estado HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Servicio srv-reportes activo', function () { pm.expect(pm.response.json().servicio).to.eql('srv-reportes'); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Generar reporte sin token (401)",
+          "request": { "method": "GET", "header": [], "url": "{{reportesBaseUrl}}/api/reportes/personas" },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Reporte protegido rechaza solicitud sin token', function () { pm.response.to.have.status(401); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Descargar PDF de personas (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }],
+            "url": "{{reportesBaseUrl}}/api/reportes/personas"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Reporte responde 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Respuesta es PDF', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); });",
+              "pm.test('Se entrega como archivo adjunto', function () { pm.expect(pm.response.headers.get('Content-Disposition')).to.include('reporte-personas.pdf'); });"
+            ]}
+          }]
+        }
+      ]
+    }
+  ]
+}
