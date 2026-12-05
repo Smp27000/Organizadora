@@ -238,8 +238,8 @@ Orden recomendado:
 
 ## SQL, Postman y PDF
 
-- Esquemas y datos ficticios: [`docs/sql/`](docs/sql/).
-- Colección Postman: [`docs/postman/Organizadora.postman_collection.json`](docs/postman/Organizadora.postman_collection.json).
+- Esquemas y datos ficticios: [`parametrization/`](parametrization/).
+- Colección Postman: [`postman/Organizadora.postman_collection.json`](postman/Organizadora.postman_collection.json).
 - PDF de ejemplo generado por el servicio desplegado: `docs/reporte_ejemplo.pdf`.
 
 No se incluye ninguna cuenta o contraseña de prueba en Git; las credenciales de
