@@ -1,8 +1,11 @@
-// Punto de entrada SOLO para desarrollo local (npm run dev / npm start).
-// En Vercel se usa api/index.js como funcion serverless.
+// Exporta la app para Vercel y la inicia cuando se ejecuta localmente.
 const app = require('./src/app');
 const { env } = require('./src/config/env');
 
-app.listen(env.PUERTO, () => {
-  console.log(`srv-auth escuchando en http://localhost:${env.PUERTO}`);
-});
+if (require.main === module) {
+  app.listen(env.PUERTO, () => {
+    console.log(`srv-auth escuchando en http://localhost:${env.PUERTO}`);
+  });
+}
+
+module.exports = app;
