@@ -7,12 +7,13 @@ const SELECT_BASE = `
   JOIN usuario u ON u.id_usuario = t.id_usuario
 `;
 
-// Listado general: solo telefonos activos de personas activas.
-async function listar() {
+// Listado general: solo telefonos activos de personas activas de la cuenta.
+async function listar(idCuenta) {
   const { rows } = await pool.query(
     `${SELECT_BASE}
-     WHERE t.estado = 1 AND u.estado = 1
-     ORDER BY u.apellido, u.nombre, t.id_telefono`
+     WHERE t.estado = 1 AND u.estado = 1 AND u.id_cuenta = $1
+     ORDER BY u.apellido, u.nombre, t.id_telefono`,
+    [idCuenta]
   );
   return rows;
 }
@@ -27,10 +28,11 @@ async function listarPorUsuario(idUsuario) {
   return rows;
 }
 
-async function buscarActivoPorId(id) {
+// Un telefono de otra cuenta devuelve null (el servicio responde 404).
+async function buscarActivoPorId(id, idCuenta) {
   const { rows } = await pool.query(
-    `${SELECT_BASE} WHERE t.id_telefono = $1 AND t.estado = 1`,
-    [id]
+    `${SELECT_BASE} WHERE t.id_telefono = $1 AND t.estado = 1 AND u.id_cuenta = $2`,
+    [id, idCuenta]
   );
   return rows[0] || null;
 }

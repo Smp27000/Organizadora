@@ -2,20 +2,21 @@
 const servicio = require('../servicios/telefonos.servicio');
 const envolver = require('../middlewares/envolver');
 
+// En todas las rutas, req.cuenta.id es la cuenta dueña (la pone el middleware desde el token).
 const listar = envolver(async (req, res) => {
-  res.json(await servicio.listar());
+  res.json(await servicio.listar(req.cuenta.id));
 });
 
 const listarPorUsuario = envolver(async (req, res) => {
-  res.json(await servicio.listarPorUsuario(req.params.usuarioId));
+  res.json(await servicio.listarPorUsuario(req.params.usuarioId, req.cuenta.id));
 });
 
 const obtener = envolver(async (req, res) => {
-  res.json(await servicio.obtener(req.params.id));
+  res.json(await servicio.obtener(req.params.id, req.cuenta.id));
 });
 
 const crear = envolver(async (req, res) => {
-  const telefono = await servicio.crear({
+  const telefono = await servicio.crear(req.cuenta.id, {
     idUsuario: req.body.id_usuario,
     numero: req.body.numero,
     tipo: req.body.tipo,
@@ -24,7 +25,7 @@ const crear = envolver(async (req, res) => {
 });
 
 const actualizar = envolver(async (req, res) => {
-  const telefono = await servicio.actualizar(req.params.id, {
+  const telefono = await servicio.actualizar(req.params.id, req.cuenta.id, {
     numero: req.body.numero,
     tipo: req.body.tipo,
   });
@@ -32,7 +33,7 @@ const actualizar = envolver(async (req, res) => {
 });
 
 const eliminar = envolver(async (req, res) => {
-  await servicio.eliminar(req.params.id);
+  await servicio.eliminar(req.params.id, req.cuenta.id);
   res.status(204).send();
 });
 

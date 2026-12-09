@@ -9,9 +9,10 @@ const SELECT_BASE = `
   JOIN usuario u ON u.id_usuario = p.id_usuario
 `;
 
-async function listar() {
+async function listar(idCuenta) {
   const { rows } = await pool.query(
-    `${SELECT_BASE} WHERE u.estado = 1 ORDER BY r.nombre, u.apellido, u.nombre`
+    `${SELECT_BASE} WHERE u.estado = 1 AND u.id_cuenta = $1 ORDER BY r.nombre, u.apellido, u.nombre`,
+    [idCuenta]
   );
   return rows;
 }
@@ -24,11 +25,12 @@ async function listarPorUsuario(idUsuario) {
   return rows;
 }
 
-// La clave del perfil es (red social, persona).
-async function buscarPorClave(idRedSocial, idUsuario) {
+// La clave del perfil es (red social, persona). Se acota por cuenta: un perfil
+// de otra cuenta devuelve null (el servicio responde 404).
+async function buscarPorClave(idRedSocial, idUsuario, idCuenta) {
   const { rows } = await pool.query(
-    `${SELECT_BASE} WHERE p.id_red_social = $1 AND p.id_usuario = $2`,
-    [idRedSocial, idUsuario]
+    `${SELECT_BASE} WHERE p.id_red_social = $1 AND p.id_usuario = $2 AND u.id_cuenta = $3`,
+    [idRedSocial, idUsuario, idCuenta]
   );
   return rows[0] || null;
 }
